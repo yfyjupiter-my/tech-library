@@ -22,6 +22,7 @@ CATALOG = os.path.join(ROOT, "catalog.json")
 TEMPLATE = os.path.join(ROOT, "site-src", "index.html")
 OUT = os.path.join(ROOT, "site")
 MARKER = ".generated-by-build-site"
+LANGS = ("zh-Hans", "zh-Hant")  # each catalog entry may hold {"title", "description", "category"} per language
 PLACEHOLDER = re.compile(r'(<script id="catalog" type="application/json">).*?(</script>)', re.S)
 
 
@@ -131,6 +132,10 @@ def main():
     empty = [t["file"] for t in shown if not str(t.get("description", "")).strip()]
     for f in empty:
         print(f"  No description yet: {f}")
+    for t in shown:
+        missing = [lang for lang in LANGS if not str((t.get(lang) or {}).get("title", "")).strip()]
+        if missing:
+            print(f"  No {' or '.join(missing)} title yet (shows English): {t['file']}")
     print("Upload the site/ folder to your web host.")
 
 

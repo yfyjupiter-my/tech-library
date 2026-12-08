@@ -10,8 +10,11 @@
 </head>
 <body>
 <header class="wrap">
-  <div class="logo"><i><svg viewBox="0 0 10 12"><path d="M0 0v12l10-6z"/></svg></i><h1>Tutorials</h1></div>
-  <p class="lead">Pick a tutorial and watch it play step by step.</p>
+  <div class="top">
+    <div class="logo"><i><svg viewBox="0 0 10 12"><path d="M0 0v12l10-6z"/></svg></i><h1 data-i18n="site">Tutorials</h1></div>
+    <div class="uilang" id="uilang" role="group" aria-label="Language"></div>
+  </div>
+  <p class="lead" data-i18n="lead">Pick a tutorial and watch it play step by step.</p>
   <div class="search">
     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Search tutorials" aria-label="Search tutorials" autocomplete="off">
@@ -24,7 +27,7 @@
   <div class="grid" id="grid"></div>
 </main>
 
-<footer>Need a tutorial that isn't here? Ask the IT team.</footer>
+<footer data-i18n="footer">Need a tutorial that isn't here? Ask the IT team.</footer>
 
 <div class="player" id="player" role="dialog" aria-modal="true" aria-labelledby="pTitle">
   <div class="pbox">
@@ -33,6 +36,7 @@
         <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
       <div class="t"><b id="pTitle"></b><small id="pSub"></small></div>
+      <div class="uilang" id="pLang" role="group" aria-label="Language"></div>
       <button class="icon-btn" id="pFull" title="Full screen" aria-label="Full screen">
         <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
       </button>
@@ -47,28 +51,68 @@
   "title": "Update Dell drivers & firmware",
   "description": "Use Dell Command | Update to find and install the newest drivers, BIOS and firmware for your Dell PC.",
   "category": "PC & Hardware",
-  "added": "2026-12-08"
+  "added": "2026-12-08",
+  "zh-Hans": {
+   "title": "更新 Dell 驱动程序和固件",
+   "description": "用 Dell Command | Update 为你的 Dell 电脑查找并安装最新的驱动程序、BIOS 和固件。",
+   "category": "电脑和硬件"
+  },
+  "zh-Hant": {
+   "title": "更新 Dell 驅動程式和韌體",
+   "description": "用 Dell Command | Update 為你的 Dell 電腦尋找並安裝最新的驅動程式、BIOS 和韌體。",
+   "category": "電腦與硬體"
+  }
  },
  {
   "file": "google-meet-disable-audio-merge-tutorial.html",
   "title": "Turn off audio merge in Google Meet",
   "description": "Stop Google Meet merging audio when several laptops are in the same room, for one meeting or every meeting.",
   "category": "Google Meet",
-  "added": "2026-12-08"
+  "added": "2026-12-08",
+  "zh-Hans": {
+   "title": "在 Google Meet 中关闭音频合并",
+   "description": "同一个房间里有多台笔记本电脑时，让 Google Meet 不再合并音频，可以只关一场会议，也可以关闭所有会议。",
+   "category": "Google Meet"
+  },
+  "zh-Hant": {
+   "title": "在 Google Meet 中關閉音訊合併",
+   "description": "同一個房間裡有多台筆電時，讓 Google Meet 不再合併音訊，可以只關一場會議，也可以關閉所有會議。",
+   "category": "Google Meet"
+  }
  },
  {
   "file": "windows11-chinese-keyboard-tutorial.html",
   "title": "Add a Chinese keyboard in Windows 11",
   "description": "Add the Chinese (Simplified) keyboard and switch between English and Chinese.",
   "category": "Windows",
-  "added": "2026-12-08"
+  "added": "2026-12-08",
+  "zh-Hans": {
+   "title": "在 Windows 11 中添加中文键盘",
+   "description": "添加简体中文键盘，并在英文和中文之间切换。",
+   "category": "Windows"
+  },
+  "zh-Hant": {
+   "title": "在 Windows 11 中新增中文鍵盤",
+   "description": "新增簡體中文鍵盤，並在英文和中文之間切換。",
+   "category": "Windows"
+  }
  },
  {
   "file": "windows11-pinyin-simplified-traditional-switch-tutorial.html",
   "title": "Switch Simplified ⇄ Traditional Chinese",
   "description": "In Microsoft Pinyin, press Ctrl + Shift + F to switch between Simplified and Traditional characters.",
   "category": "Windows",
-  "added": "2026-12-08"
+  "added": "2026-12-08",
+  "zh-Hans": {
+   "title": "切换简体和繁体中文",
+   "description": "在微软拼音中，按 Ctrl + Shift + F 可以在简体字和繁体字之间切换。",
+   "category": "Windows"
+  },
+  "zh-Hant": {
+   "title": "切換簡體和繁體中文",
+   "description": "在微軟拼音中，按 Ctrl + Shift + F 可以在簡體字和繁體字之間切換。",
+   "category": "Windows"
+  }
  }
 ]</script>
 
