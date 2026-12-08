@@ -27,9 +27,9 @@ On-screen copy should stay plain and short.
 
 `site/` is the website users visit: a home page plus a copy of every tutorial. It is built by a script, so it never needs a server.
 
-- `catalog.json`: one entry per tutorial (`file`, `title`, `description`, `category`, `added`). Edit it by hand to change what the home page shows.
-- `site-src/index.html`: the home page template (search, category chips, cards and a player that opens each tutorial in a frame at `#/watch/<slug>`). The slug is the file name without `-tutorial.html`.
-- `build-site.py`: run `python build-site.py` after creating, editing or deleting a tutorial. It adds new tutorials from `tutorials/` to `catalog.json` (category `General`, empty description) and drops missing ones. It then rebuilds `site/`.
+- `catalog.json`: one entry per tutorial (`file`, `title`, `description`, `category`, `added`, optional `hidden`). Edit it by hand to change what the home page shows. Set `"hidden": true` to leave a tutorial off the site (no card, no copy in `site/`) while keeping its entry; delete the flag to show it again.
+- `site-src/index.html`: the home page template (search, category chips, cards and a player that opens each tutorial in a frame at `#/watch/<slug>`). The slug is the file name without `-tutorial.html`. Its CSS and JS live in `site-src/assets/home.css` and `site-src/assets/home.js`; only the `catalog` JSON block stays inline, because the build fills it. (Tutorials keep their CSS/JS inline.)
+- `build-site.py`: run `python build-site.py` after creating, editing or deleting a tutorial. It adds new tutorials from `tutorials/` to `catalog.json` (category `General`, empty description) and drops missing ones. It then rebuilds `site/`, copying every other file and folder in `site-src/` (such as `assets/`) as is.
 - After it adds a tutorial, fill in that entry's `description` and `category` in `catalog.json`, then run the build again.
 - `site/` is generated: never edit it by hand. Upload the whole folder to the static host.
 - Preview the site with `cd /d/user-docs && python -m http.server 8765 --directory site`. Keep the server out of `site/` itself, so Windows doesn't lock the folder during a build.
