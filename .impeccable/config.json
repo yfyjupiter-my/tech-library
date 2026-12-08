@@ -1,0 +1,98 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "dell-command-update-tutorial.html"
+        ],
+        "createdAt": "2026-12-08T02:27:54.795Z",
+        "reason": "Claude triage: pre-existing light-theme elevation shadow 0 10px 30px rgba(20,30,60,.10) — 10px y-offset at 10% alpha, not a zero-offset halo"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "google-meet-disable-audio-merge-tutorial.html"
+        ],
+        "createdAt": "2026-12-08T02:47:53.251Z",
+        "reason": "Claude triage: pre-existing shadows shared with dell-command-update-tutorial.html (already ignored): neutral elevation shadow plus the yellow .hl pulse that marks the mock click target in every tutorial"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "scan-wifi-qr-code-iphone-android-tutorial.html"
+        ],
+        "createdAt": "2026-12-08T02:47:53.760Z",
+        "reason": "Claude triage: pre-existing shadows shared with dell-command-update-tutorial.html (already ignored): neutral elevation shadow plus the yellow .hl pulse that marks the mock click target in every tutorial"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "windows11-chinese-keyboard-tutorial.html"
+        ],
+        "createdAt": "2026-12-08T02:47:54.247Z",
+        "reason": "Claude triage: pre-existing shadows shared with dell-command-update-tutorial.html (already ignored): neutral elevation shadow plus the yellow .hl pulse that marks the mock click target in every tutorial"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "windows11-headset-mic-google-meet-tutorial.html"
+        ],
+        "createdAt": "2026-12-08T02:47:54.717Z",
+        "reason": "Claude triage: pre-existing shadows shared with dell-command-update-tutorial.html (already ignored): neutral elevation shadow plus the yellow .hl pulse that marks the mock click target in every tutorial"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "windows11-pinyin-simplified-traditional-switch-tutorial.html"
+        ],
+        "createdAt": "2026-12-08T02:47:55.209Z",
+        "reason": "Claude triage: pre-existing shadows shared with dell-command-update-tutorial.html (already ignored): neutral elevation shadow plus the yellow .hl pulse that marks the mock click target in every tutorial"
+      },
+      {
+        "rule": "icon-tile-stack",
+        "value": "*",
+        "files": [
+          "site-src/index.html"
+        ],
+        "createdAt": "2026-12-08T03:13:01.417Z",
+        "reason": "Claude: L101 is the header logo, icon sits beside the h1 in a flex row, not stacked above it"
+      },
+      {
+        "rule": "icon-tile-stack",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-08T03:13:01.532Z",
+        "reason": "Claude: generated copy of site-src/index.html; same header logo beside the h1"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "windows11-headset-mic-google-meet-tutorial.html"
+        ],
+        "createdAt": "2026-12-08T03:19:10.582Z",
+        "reason": "Claude triage: .rt-ni.on is the selected-item indicator in the mock Realtek Audio Console nav; mirrors the real Windows app's left selection bar, which CLAUDE.md requires mocks to match. The page's own tip bar was removed separately."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "site/windows11-headset-mic-google-meet-tutorial.html"
+        ],
+        "createdAt": "2026-12-08T03:19:16.163Z",
+        "reason": "Claude triage: generated copy of windows11-headset-mic-google-meet-tutorial.html; .rt-ni.on is the mock Realtek nav's selected-item bar, matching the real app."
+      }
+    ]
+  }
+}

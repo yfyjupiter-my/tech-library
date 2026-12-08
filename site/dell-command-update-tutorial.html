@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dell Command Update</title>
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --text:#1b1f2a; --muted:#5d6577; --line:#e3e7ef;
+  --accent:#0672cb; --accent-soft:#e1eefa; --good:#0f7b3f; --shadow:0 10px 30px rgba(20,30,60,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10131a; --surface:#1a1f2b; --text:#e9ecf3; --muted:#a3abbd; --line:#2b3242;
+    --accent:#6cb4f0; --accent-soft:#16304a; --good:#6ccb8f; --shadow:0 10px 30px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10131a; --surface:#1a1f2b; --text:#e9ecf3; --muted:#a3abbd; --line:#2b3242;
+  --accent:#6cb4f0; --accent-soft:#16304a; --good:#6ccb8f; --shadow:0 10px 30px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+/* Full-window layout: the page itself never scrolls; the mock screen takes all the space left. */
+body{margin:0;background:var(--bg);color:var(--text);height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;
+  font-family:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;line-height:1.55}
+header.top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 20px}
+.badge{flex:none;display:inline-block;padding:4px 12px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:600}
+h1{font-size:clamp(20px,2.2vw,28px);line-height:1.2;margin:0;letter-spacing:-.02em}
+h1 .hi{color:var(--accent)}
+header.top p{color:var(--muted);margin:2px 0 0;font-size:14px}
+
+.layout{flex:1;min-height:0;display:grid;grid-template-columns:clamp(220px,17vw,300px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:16px;padding:0 20px 16px}
+.side{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto}
+
+/* step list */
+.steps{list-style:none;margin:0;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.steps li{display:flex;gap:12px;align-items:center;padding:8px 12px;border-radius:10px;cursor:pointer;color:var(--muted);transition:background .25s,color .25s}
+.steps li:hover{background:var(--accent-soft)}
+.steps li .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;border:2px solid var(--line);transition:all .3s}
+.steps li.active{color:var(--text);background:var(--accent-soft);font-weight:600}
+.steps li.active .n{background:var(--accent);border-color:var(--accent);color:#fff;transform:scale(1.1)}
+.steps li.done .n{border-color:var(--good);color:var(--good)}
+
+/* stage: .fit is the size container, so the screen can be the biggest 16:10 box that fits it */
+.stage-card{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px}
+.fit{flex:1;min-height:0;container-type:size;display:grid;place-items:center}
+.screen{position:relative;width:min(100cqw,160cqh);aspect-ratio:16/10;border-radius:12px;overflow:hidden;
+  font-size:max(5.5px,calc(min(100cqw,160cqh) * .0175));color:#1b1f2a;user-select:none;
+  background:linear-gradient(135deg,#1d4f91 0%,#3a7bd5 45%,#7fb2f0 100%);
+  font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+.caption{flex:none;margin-top:12px}
+.caption h2{margin:0 0 4px;font-size:20px}
+.caption p{margin:0;color:var(--muted)}
+.caption .tip{margin-top:8px;font-size:14px;padding:8px 12px;background:var(--accent-soft);border-radius:6px;color:var(--text)}
+.caption.fade{animation:fadeUp .45s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.controls{flex:none;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button.b{font:inherit;font-size:14px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;transition:transform .15s,background .2s}
+button.b:hover{transform:translateY(-1px);background:var(--accent-soft)}
+button.b.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.bar{flex:1;min-width:120px;height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s ease}
+
+/* ---------- mock Windows desktop ---------- */
+#scene{position:absolute;inset:0}
+#scene.enter{animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.desk{position:absolute;inset:0}
+.taskbar{position:absolute;left:0;right:0;bottom:0;height:3em;background:rgba(240,243,249,.92);display:flex;justify-content:center;align-items:center;gap:.4em;border-top:1px solid rgba(0,0,0,.08)}
+.tb{width:2.3em;height:2.3em;border-radius:.4em;display:grid;place-items:center;font-size:1em;transition:background .25s}
+.tb.on{background:rgba(0,0,0,.08)}
+.win-logo{display:grid;grid-template-columns:1fr 1fr;gap:.1em;width:1.1em;height:1.1em}
+.win-logo i{background:#0078d4;border-radius:.05em}
+.clock{position:absolute;right:1em;bottom:.55em;font-size:.68em;text-align:right;line-height:1.3}
+/* system tray battery: plain outline, or green fill + bolt while charging */
+.tray{position:absolute;right:6.2em;bottom:.45em;height:2.1em;display:flex;gap:.8em;align-items:center;padding:0 .6em;border-radius:.4em;font-size:.95em}
+.batt{position:relative;width:1.9em;height:1em;border:.12em solid #1b1f2a;border-radius:.2em}
+.batt::after{content:"";position:absolute;right:-.3em;top:.2em;width:.16em;height:.35em;background:#1b1f2a;border-radius:0 .1em .1em 0}
+.batt i{position:absolute;left:.1em;top:.1em;bottom:.1em;width:55%;background:#1b1f2a;border-radius:.06em;transition:background .4s}
+.batt b{position:absolute;left:50%;top:50%;width:.9em;height:1.2em;margin:-.6em 0 0 -.45em;opacity:0;transform:scale(.4);transition:opacity .35s,transform .45s cubic-bezier(.2,.9,.3,1.6)}
+.batt b svg{display:block;width:100%;height:100%}
+.batt.chg i{background:#0f9d58}
+.batt.chg b{opacity:1;transform:none}
+.ttip{position:absolute;right:0;bottom:calc(100% + .6em);background:#f9f9f9;color:#1b1f2a;border:1px solid #d5d9e0;border-radius:.35em;padding:.35em .7em;font-size:.95em;white-space:nowrap;box-shadow:0 .3em 1em rgba(0,0,0,.2);animation:fadeIn .3s}
+
+/* start menu */
+.start{position:absolute;left:50%;bottom:3.6em;width:26em;height:25em;margin-left:-13em;background:rgba(243,245,250,.97);border-radius:.7em;box-shadow:0 .8em 2.5em rgba(0,0,0,.35);padding:1em 1.3em;overflow:hidden;z-index:5}
+.start.slide{animation:rise .35s cubic-bezier(.3,.8,.3,1)}
+.start.out{opacity:0;transform:translateY(1em);transition:opacity .25s,transform .25s}
+@keyframes rise{from{opacity:0;transform:translateY(1.5em)}to{opacity:1;transform:none}}
+.ssearch{border-radius:1.2em;background:#fff;border:1px solid #d5d9e0;padding:.4em .9em;font-size:.75em;color:#666;margin-bottom:1em}
+.shead{display:flex;justify-content:space-between;align-items:center;font-size:.8em;font-weight:600;margin-bottom:.7em}
+.allbtn{font-weight:400;font-size:.9em;background:#fff;border:1px solid #d5d9e0;border-radius:.3em;padding:.15em .6em}
+.pins{display:grid;grid-template-columns:repeat(6,1fr);gap:.6em .3em}
+.pin{display:flex;flex-direction:column;align-items:center;gap:.25em;font-size:.62em;text-align:center;white-space:nowrap}
+.pin span{font-size:2.3em;line-height:1}
+.ssearch.typing{border-color:#0067c0;border-bottom-width:.15em;color:#1b1f2a}
+.caret{display:inline-block;width:.08em;height:1.1em;background:#1b1f2a;vertical-align:-.2em;margin-left:.05em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.res{animation:fadeIn .3s}
+.rlab{font-size:.7em;font-weight:600;padding:.2em .6em .4em}
+.app.best{background:#fff;border:1px solid #e1e6ee;padding:.6em .7em;font-size:.82em}
+.app.best .ic{width:2.2em;height:2.2em}
+.app small{display:block;color:#6a7685;font-size:.8em}
+.app{display:flex;gap:.7em;align-items:center;padding:.35em .6em;border-radius:.35em;font-size:.76em;white-space:nowrap}
+.app .ic{width:1.7em;height:1.7em;border-radius:.3em;display:grid;place-items:center;font-size:1em;flex:none}
+.dell-ic{background:#0672cb;color:#fff;font-weight:700;font-size:.62em!important;letter-spacing:-.02em}
+
+/* Dell Command | Update window */
+.dcu{position:absolute;left:7%;right:7%;top:4%;bottom:4em;background:#fff;border-radius:.6em;box-shadow:0 1em 3em rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden;z-index:3}
+.dcu.open{animation:zoomIn .4s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes zoomIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.ttl{height:2.4em;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 .4em 0 1em;background:#0672cb;color:#fff;font-size:.82em}
+.ttl b{font-weight:600}
+.ttl .wc{display:flex;gap:.2em;align-items:center}
+.ttl .wc span{width:2em;height:1.7em;display:grid;place-items:center;border-radius:.3em}
+.body{flex:1;display:flex;min-height:0}
+.nav{width:24%;flex:none;background:#f3f6fa;border-right:1px solid #e1e6ee;padding:1em .5em}
+.nv{display:flex;gap:.5em;align-items:center;padding:.5em .7em;border-radius:.35em;font-size:.72em;color:#33404f;white-space:nowrap;transition:background .25s,color .25s}
+.nv.on{background:#dcebfa;color:#0558a3;font-weight:600}
+.main{flex:1;min-width:0;padding:1em 1.3em;display:flex;flex-direction:column;position:relative}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:1em;margin-bottom:.8em}
+.mhead h3{margin:0;font-size:1.05em;font-weight:600;white-space:nowrap}
+.btn{display:inline-block;padding:.45em 1.3em;border-radius:.3em;background:#0672cb;color:#fff;font-size:.75em;font-weight:600;letter-spacing:.04em;white-space:nowrap;transition:background .25s,opacity .25s}
+.btn.dis{background:#b8c4d2}
+.btn.ghost{background:#fff;color:#0672cb;border:1px solid #0672cb}
+.mbody{flex:1;min-height:0;position:relative}
+.mbody.swap{animation:fadeIn .35s}
+.hero{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6em;text-align:center;color:#4b5868}
+.hero .big{font-size:3em;line-height:1}
+.hero p{margin:0;font-size:.8em}
+.scan{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8em;font-size:.8em;color:#4b5868}
+.pbar{width:60%;height:.5em;background:#e3e9f1;border-radius:.3em;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:#0672cb;transition:width 1.8s ease-in-out}
+
+/* update list */
+.grp{border:1px solid #e1e6ee;border-radius:.4em;margin-bottom:.45em;overflow:hidden}
+.gh{display:flex;align-items:center;gap:.6em;padding:.35em .7em;background:#f6f8fb;font-size:.72em;font-weight:600}
+.gh small{font-weight:400;color:#6a7685}
+.row{display:flex;align-items:center;gap:.6em;padding:.3em .7em .3em 2.1em;font-size:.7em;border-top:1px solid #eef1f5}
+.row .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .ty{color:#6a7685;width:5.5em;white-space:nowrap}
+.row .st{width:6.5em;text-align:right;white-space:nowrap;color:#6a7685}
+.row .st.ok{color:#0f7b3f;font-weight:600}
+.cb{width:1.15em;height:1.15em;border:.12em solid #7a8696;border-radius:.2em;display:grid;place-items:center;flex:none;background:#fff;transition:background .2s,border-color .2s;font-size:.9em;color:#fff;line-height:1}
+.cb.on{background:#0672cb;border-color:#0672cb}
+.cb.on::after{content:"✓";font-weight:700}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:1em;padding-top:.6em;margin-top:.3em;border-top:1px solid #e1e6ee}
+.chk{display:flex;gap:.5em;align-items:center;font-size:.7em;white-space:nowrap;border-radius:.3em;padding:.2em .3em}
+.empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5em;color:#0f7b3f;font-size:.85em;font-weight:600}
+.empty .big{font-size:2.6em}
+
+
+/* dialog */
+.mbg{position:absolute;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;z-index:6;animation:fadeIn .3s}
+.mbg.out{opacity:0;transition:opacity .3s}
+.dlg{width:62%;background:#fff;border-radius:.6em;box-shadow:0 1em 3em rgba(0,0,0,.4);padding:1.2em 1.4em;animation:zoomIn .35s cubic-bezier(.2,.9,.3,1.2)}
+.dlg h4{margin:0 0 .8em;font-size:.95em;font-weight:600}
+.dlg .acts{display:flex;justify-content:flex-end;gap:.6em;margin-top:1em}
+.dmsg{margin:0;font-size:.75em;color:#33404f}
+
+/* pre-start checklist */
+.prep{position:absolute;left:0;right:0;top:0;bottom:3em;margin:auto;width:26em;height:fit-content;background:#fff;border-radius:.8em;box-shadow:0 1em 3em rgba(0,0,0,.35);padding:1.2em 1.4em;z-index:4;animation:zoomIn .4s cubic-bezier(.2,.9,.3,1.15)}
+.prep.out{opacity:0;transform:scale(.94);transition:opacity .35s,transform .35s}
+.prep h4{margin:0 0 .8em;font-size:1em;font-weight:600}
+.pitem{display:flex;gap:.8em;align-items:center;padding:.6em .7em;border:1px solid #e1e6ee;border-radius:.5em;margin-top:.5em;font-size:.8em;transition:background .3s,border-color .3s}
+.pitem .pi{font-size:1.6em;line-height:1}
+.pitem .tx{flex:1;min-width:0}
+.pitem small{display:block;color:#6a7685;font-size:.85em}
+.pitem.ok{background:#eaf6ee;border-color:#9fd3b2}
+
+/* restart screen */
+.boot{position:absolute;inset:0;background:#000;color:#fff;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;font-size:.95em;animation:fadeIn .5s}
+.boot.out{opacity:0;transition:opacity .6s}
+.spin{width:2.2em;height:2.2em;border-radius:50%;border:.25em solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* cursor + click ripple */
+.cursor{position:absolute;left:50%;top:55%;width:2.1em;height:2.1em;z-index:20;pointer-events:none;
+  transition:left .75s cubic-bezier(.45,.05,.25,1),top .75s cubic-bezier(.45,.05,.25,1),transform .12s;filter:drop-shadow(0 .15em .25em rgba(0,0,0,.5))}
+.cursor.press{transform:scale(.85)}
+.ripple{position:absolute;width:3em;height:3em;margin:-1.5em 0 0 -1.5em;border-radius:50%;border:.2em solid #ffd84d;z-index:19;pointer-events:none;animation:rip .6s ease-out forwards}
+@keyframes rip{from{transform:scale(.2);opacity:1}to{transform:scale(1.6);opacity:0}}
+.hl{box-shadow:0 0 0 .18em #ffd84d,0 0 1.2em rgba(255,200,0,.6)!important;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 .3em #ffd84d,0 0 1.8em rgba(255,200,0,.7)}}
+
+.done-badge{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.6);background:#fff;color:#0f7b3f;border-radius:1em;padding:1em 1.6em;font-size:1.4em;font-weight:700;z-index:9;opacity:0;
+  box-shadow:0 1em 3em rgba(0,0,0,.45);transition:all .5s cubic-bezier(.2,.9,.3,1.4);text-align:center;white-space:nowrap}
+.done-badge.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+/* notes (in the sidebar, under the steps) */
+.more summary{font-size:15px;font-weight:700;margin:4px 0 8px;cursor:pointer}
+.grid{display:flex;flex-direction:column;gap:8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow)}
+.card b{display:block;margin-bottom:2px;font-size:14px}
+.card p{margin:0;color:var(--muted);font-size:13px}
+.src{margin:0;color:var(--muted);font-size:12px}
+
+/* Narrow or very short windows: stack everything; the tutorial still fits the first screen and the notes sit below it. */
+@media (max-width:820px), (max-height:520px){
+  body{height:auto;overflow:auto}
+  header.top{flex-direction:column;align-items:flex-start;gap:6px;padding:14px 12px 10px}
+  .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding:0 12px 20px}
+  .side{display:contents}
+  .steps{order:0} .stage-card{order:1} .more{order:2} .src{order:3}
+  .steps{display:flex;overflow-x:auto;gap:4px;position:relative}
+  .steps li{flex:none}
+  .steps li span.t{display:none}
+  .steps li.active span.t{display:inline}
+  .fit{flex:none;container-type:inline-size}
+  .screen{width:100%;font-size:max(5.5px,1.75cqi)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.15s!important}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Check for the latest <span class="hi">drivers &amp; firmware</span></h1>
+    <p>Dell Command | Update finds the newest drivers, BIOS and firmware for your Dell PC. Here's how to check and install them yourself.</p>
+  </div>
+  <span class="badge">Dell Command | Update · About 2 minutes</span>
+</header>
+
+<main class="layout">
+  <aside class="side">
+    <ol class="steps" id="steps"></ol>
+    <details class="more" id="more" open>
+      <summary>Good to know</summary>
+      <div class="grid">
+        <div class="card"><b>Before you start</b><p>Save your work and connect to the internet. Your PC may restart more than once while updates install.</p></div>
+        <div class="card"><b>Check on a schedule</b><p>Click the gear ⚙ at the top right of the app to set when it checks for updates.</p></div>
+        <div class="card"><b>Don't have the app?</b><p>Download Dell Command | Update from Dell's Drivers &amp; Downloads page for your PC.</p></div>
+      </div>
+    </details>
+    <p class="src">Based on Dell's guide "How to Use Dell Command Update" (KB 000108963).<br><b>Disclaimer:</b> This is a simulation. The real app's layout and button positions may differ from what is shown here.</p>
+  </aside>
+  <div class="stage-card">
+    <div class="fit"><div class="screen" id="screen" aria-live="polite"></div></div>
+    <div class="caption" id="caption"></div>
+    <div class="controls">
+      <div class="btns">
+        <button class="b" id="playBtn">▶ Play</button>
+        <button class="b" id="stopBtn">■ Stop</button>
+      </div>
+      <div class="bar"><i id="barFill"></i></div>
+    </div>
+  </div>
+</main>
+
+<script>
+const screen = document.getElementById('screen');
+const $ = s => screen.querySelector(s);
+const $$ = s => [...screen.querySelectorAll(s)];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let token = 0, cur = 0;
+
+/* ---------- mock UI builders ---------- */
+const UPDATES = [
+  ['Critical', 'Dell System BIOS', 'BIOS'],
+  ['Recommended', 'Intel Chipset Driver', 'Chipset'],
+  ['Recommended', 'Realtek Audio Driver', 'Audio'],
+  ['Optional', 'Dell Peripheral Manager', 'Application'],
+];
+const PICK = ['Critical', 'Recommended'];   // the groups the tutorial selects
+
+const BOLT = `<svg viewBox="0 0 10 14"><path d="M6 0 L1 8 H4.5 L3.5 14 L9 5.5 H5.5 Z" fill="#ffd84d" stroke="#1b1f2a" stroke-width=".8" stroke-linejoin="round"/></svg>`;
+
+const taskbar = (start, charging) => `<div class="taskbar">
+  <span class="tb ${start ? 'on' : ''}" data-k="startbtn"><span class="win-logo"><i></i><i></i><i></i><i></i></span></span>
+  <span class="tb">🔍</span><span class="tb">📁</span><span class="tb">🌐</span>
+  <div class="tray" data-k="tray"><span>📶</span><span>🔊</span><span class="batt ${charging ? 'chg' : ''}" id="batt"><i></i><b>${BOLT}</b></span></div>
+  <div class="clock">10:30 AM<br>10/28/2026</div></div>`;
+
+const pinned = () => `<div class="pins" id="pins">
+  ${[['📁','Explorer'],['🌐','Edge'],['⚙️','Settings'],['🧮','Calculator'],['📷','Camera'],['🗒️','Notepad'],
+     ['📅','Calendar'],['🖼️','Photos'],['🎵','Media'],['✉️','Mail'],['⏰','Clock'],['🗺️','Maps']]
+    .map(p => `<div class="pin"><span>${p[0]}</span>${p[1]}</div>`).join('')}</div>`;
+
+const results = () => `<div class="res" id="res">
+  <div class="rlab">Best match</div>
+  <div class="app best" data-k="dcuapp"><span class="ic dell-ic">DCU</span><div>Dell Command | Update<small>App</small></div></div></div>`;
+
+const startMenu = (cls = '') => `<div class="start ${cls}" id="start">
+  <div class="ssearch" data-k="search">🔍 <span id="sq">Search for apps, settings and documents</span></div>
+  <div class="shead" id="shead"><span>Pinned</span><span class="allbtn">All apps ›</span></div>
+  ${pinned()}</div>`;
+
+const home = () => `<div class="hero"><span class="big">🔄</span><p>Check for driver, BIOS and firmware updates for this PC.</p></div>`;
+
+const scanning = () => `<div class="scan"><span>Checking for updates…</span><div class="pbar"><i id="pfill"></i></div></div>`;
+
+// done = updates have been installed; picked groups then show "Installed".
+const updList = ({checked = false, restart = false, done = false} = {}) => {
+  const groups = [...new Set(UPDATES.map(u => u[0]))];
+  return `<div id="ulist">${groups.map(g => {
+      const on = checked && PICK.includes(g), items = UPDATES.filter(u => u[0] === g);
+      return `<div class="grp"><div class="gh"><span class="cb ${on ? 'on' : ''}" data-k="g-${g}"></span>${g} Updates <small>(${items.length})</small></div>
+        ${items.map(u => `<div class="row"><span class="nm">${u[1]}</span><span class="ty">${u[2]}</span>
+          <span class="st ${on && done ? 'ok' : ''}" data-g="${g}">${on && done ? '✓ Installed' : ''}</span></div>`).join('')}</div>`;
+    }).join('')}</div>
+    <div class="foot">
+      <span class="chk" data-k="restart"><span class="cb ${restart ? 'on' : ''}" id="rscb"></span>Automatically restart system (when required)</span>
+      <span class="btn ${done ? 'dis' : ''}" data-k="install">INSTALL</span></div>`;
+};
+
+const doneDlg = () => `<div class="mbg" id="mbg"><div class="dlg">
+  <h4>Installation Complete</h4>
+  <p class="dmsg">A restart is required to finish installing the updates.</p>
+  <div class="acts"><span class="btn ghost">CLOSE</span><span class="btn" data-k="reboot">RESTART</span></div></div></div>`;
+
+const reboot = () => `<div class="boot" id="boot"><span class="spin"></span>Restarting</div>`;
+
+const prep = () => `<div class="prep" id="prep"><h4>Before you start</h4>
+  <div class="pitem" data-k="p-power"><span class="pi">🔌</span><span class="tx">Plug in your charger<small>The battery icon should show charging.</small></span><span class="cb"></span></div>
+  <div class="pitem" data-k="p-save"><span class="pi">💾</span><span class="tx">Save all your work<small>Your PC may restart during updates.</small></span><span class="cb"></span></div></div>`;
+
+const noneLeft = () => `<div class="empty"><span class="big">✅</span>No more updates found</div>`;
+
+const VIEW = {home, scanning, list: updList, none: noneLeft};
+const TITLES = {home: 'Welcome', scanning: 'Checking', list: 'Updates available', none: 'Up to date'};
+
+const dcuWin = (view = 'home', opts = {}, cls = '') => `<div class="dcu ${cls}" id="dcu">
+  <div class="ttl"><b>Dell Command | Update</b><span class="wc"><span data-k="gear">⚙</span><span>–</span><span>▢</span><span>✕</span></span></div>
+  <div class="body">
+    <div class="nav">
+      <div class="nv">🕘 Update History</div>
+      <div class="nv">💻 System Information</div>
+    </div>
+    <div class="main">
+      <div class="mhead"><h3 id="mtitle">${TITLES[view]}</h3><span class="btn ${view === 'scanning' ? 'dis' : ''}" data-k="check">CHECK</span></div>
+      <div class="mbody" id="mbody">${VIEW[view](opts)}</div>
+    </div>
+  </div></div>`;
+
+// One builder for the whole desktop; each step's html() passes the state the previous step left behind.
+const desktop = ({start = false, app = null, opts = {}, charging = true} = {}) => `<div class="desk" id="desk">
+  ${app ? dcuWin(app, opts) : ''}
+  ${start ? startMenu() : ''}
+  ${taskbar(start, charging)}</div>`;
+
+/* ---------- actions ---------- */
+function pos(el){
+  const r = el.getBoundingClientRect(), s = screen.getBoundingClientRect();
+  return [r.left - s.left + r.width / 2, r.top - s.top + r.height / 2];
+}
+// The cursor lives outside #scene, so it is never reset; travel time scales with distance.
+async function move(sel){
+  const el = typeof sel === 'string' ? $(sel) : sel, c = $('.cursor');
+  if (!el || !c) return;
+  const [x, y] = pos(el), [cx, cy] = pos(c);
+  const dur = Math.round(Math.min(1100, Math.max(420, Math.hypot(x - cx, y - cy) * 2.2)));
+  const ease = 'cubic-bezier(.45,.05,.25,1)';
+  c.style.transition = `left ${dur}ms ${ease}, top ${dur}ms ${ease}, transform .12s`;
+  c.style.left = x + 'px'; c.style.top = y + 'px';
+  await sleep(dur + 80);
+}
+async function click(sel, hl = true){
+  const el = $(sel);
+  if (hl && el) { el.classList.add('hl'); }
+  await move(sel);
+  await sleep(hl ? 550 : 100);
+  const c = $('.cursor');
+  c.classList.add('press');
+  const r = document.createElement('span');
+  r.className = 'ripple'; r.style.left = c.style.left; r.style.top = c.style.top;
+  screen.appendChild(r); setTimeout(() => r.remove(), 700);
+  await sleep(150);
+  c.classList.remove('press');
+  if (el) el.classList.remove('hl');
+  await sleep(250);
+}
+// Swap the app's main area to another view without re-rendering the window.
+function view(name, opts){
+  $('#mtitle').textContent = TITLES[name];
+  $('[data-k="check"]').classList.toggle('dis', name === 'scanning');
+  const b = $('#mbody');
+  b.innerHTML = VIEW[name](opts);
+  b.classList.remove('swap'); void b.offsetWidth; b.classList.add('swap');
+}
+async function scan(my){
+  view('scanning');
+  await sleep(60); if (my !== token) return;
+  $('#pfill').style.width = '100%';
+  await sleep(2000);
+}
+
+// Zooms the desktop so `sel` sits near the middle of the screen; zoomTo(null) zooms back out.
+async function zoomTo(sel, scale = 1){
+  const d = $('#desk'), ease = 'cubic-bezier(.45,.05,.25,1)';
+  d.style.transition = `transform .9s ${ease}`;
+  if (sel) {
+    const r = $(sel).getBoundingClientRect(), dr = d.getBoundingClientRect();
+    const x = r.left - dr.left + r.width / 2, y = r.top - dr.top + r.height / 2;
+    // Aim for the middle, but never pull the desktop's right or bottom edge into view.
+    const tx = Math.max(dr.width / 2 - x, dr.width - x - (dr.width - x) * scale);
+    const ty = Math.max(dr.height * .45 - y, dr.height - y - (dr.height - y) * scale);
+    d.style.transformOrigin = `${x}px ${y}px`;
+    d.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+    await sleep(950);
+  } else {
+    d.style.transform = '';
+    await sleep(950);
+    d.removeAttribute('style');
+  }
+}
+// Types text letter by letter, with a blinking caret at the end.
+async function type(el, text, my){
+  for (let n = 0; n <= text.length; n++) {
+    el.innerHTML = text.slice(0, n) + '<span class="caret"></span>';
+    await sleep(110); if (my !== token) return;
+  }
+}
+// Start › search "Dell Command" › Dell Command | Update; leaves the app open on its home view.
+async function openApp(my){
+  await click('[data-k="startbtn"]'); if (my !== token) return;
+  $('[data-k="startbtn"]').classList.add('on');
+  $('#desk').insertAdjacentHTML('beforeend', startMenu('slide'));
+  await sleep(600);
+  await click('[data-k="search"]'); if (my !== token) return;
+  $('[data-k="search"]').classList.add('typing');
+  await type($('#sq'), 'Dell Command', my); if (my !== token) return;
+  $('#shead').remove();
+  $('#pins').outerHTML = results();
+  await sleep(700);
+  await click('[data-k="dcuapp"]'); if (my !== token) return;
+  $('#start').classList.add('out'); $('[data-k="startbtn"]').classList.remove('on');
+  await sleep(260); if (my !== token) return;
+  $('#start').remove();
+  $('#desk').insertAdjacentHTML('afterbegin', dcuWin('home', {}, 'open'));
+  await sleep(500); if (my !== token) return;
+  $('#dcu').classList.remove('open');
+}
+
+/* ---------- steps ---------- */
+const CURSOR = `<svg class="cursor" viewBox="0 0 24 24"><path d="M4 2 L4 19 L8.5 15 L11.5 22 L14.3 20.8 L11.4 14 L17.5 14 Z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
+
+const steps = [
+  {
+    t: 'Pre-start',
+    h: 'Save all your work and plug in your charger. The battery icon at the bottom right must show it’s charging.',
+    tip: 'Some updates, like BIOS, restart your PC. Keep it plugged in until everything is done.',
+    html: () => desktop({charging: false}),
+    setup(){ $('#desk').insertAdjacentHTML('beforeend', prep()); },
+    async run(my){
+      await sleep(1200);
+      for (const k of ['p-power', 'p-save']) {
+        await click(`[data-k="${k}"] .cb`); if (my !== token) return;
+        $(`[data-k="${k}"] .cb`).classList.add('on'); $(`[data-k="${k}"]`).classList.add('ok');
+        await sleep(500); if (my !== token) return;
+      }
+      await sleep(1000); if (my !== token) return;
+      $('#prep').classList.add('out');
+      await sleep(380); if (my !== token) return;
+      $('#prep').remove();
+      await sleep(300); if (my !== token) return;
+      // Zoom into the tray battery so the charging icon is easy to notice.
+      await zoomTo('#batt', 3.2); if (my !== token) return;
+      await sleep(600); if (my !== token) return;
+      $('#batt').classList.add('chg', 'hl');
+      $('[data-k="tray"]').insertAdjacentHTML('beforeend', '<div class="ttip" id="ttip">Charging</div>');
+      await sleep(2400); if (my !== token) return;
+      $('#batt').classList.remove('hl'); $('#ttip').remove();
+      await zoomTo(null); if (my !== token) return;
+      await sleep(300);
+    }
+  },
+  {
+    t: 'Open the app',
+    h: 'Click Start, type Dell Command in the search box, then click Dell Command | Update.',
+    tip: 'You can also find it in Start › All apps.',
+    html: () => desktop(),
+    async run(my){
+      await sleep(500);
+      await openApp(my); if (my !== token) return;
+      await sleep(700);
+    }
+  },
+  {
+    t: 'Check for updates',
+    h: 'Click CHECK. The app looks for updates made for your PC.',
+    tip: 'You need an internet connection. This can take a few minutes.',
+    html: () => desktop({app: 'home'}),
+    async run(my){
+      await sleep(300);
+      await click('[data-k="check"]'); if (my !== token) return;
+      await scan(my); if (my !== token) return;
+      view('list');
+      await sleep(800);
+    }
+  },
+  {
+    t: 'Pick your updates',
+    h: 'Tick Critical and Recommended updates. Optional ones are up to you.',
+    tip: 'BIOS and firmware updates are listed here too, next to drivers.',
+    html: () => desktop({app: 'list'}),
+    async run(my){
+      await sleep(300);
+      for (const g of PICK) {
+        await click(`[data-k="g-${g}"]`); if (my !== token) return;
+        $(`[data-k="g-${g}"]`).classList.add('on');
+        await sleep(300); if (my !== token) return;
+      }
+      await sleep(300);
+    }
+  },
+  {
+    t: 'Install',
+    h: 'Click INSTALL.',
+    tip: 'Save your work first. Don\'t turn your PC off during updates.',
+    html: () => desktop({app: 'list', opts: {checked: true}}),
+    async run(my){
+      await sleep(300);
+      await click('[data-k="install"]'); if (my !== token) return;
+      $('[data-k="install"]').classList.add('dis');
+      for (const st of $$('.st').filter(s => PICK.includes(s.dataset.g))) {
+        for (const msg of ['Downloading…', 'Installing…']) {
+          st.textContent = msg;
+          await sleep(550); if (my !== token) return;
+        }
+        st.textContent = '✓ Installed'; st.classList.add('ok');
+      }
+      await sleep(600); if (my !== token) return;
+      $('#dcu').insertAdjacentHTML('beforeend', doneDlg());
+      await sleep(700);
+    }
+  },
+  {
+    t: 'Restart your PC',
+    h: 'When Installation Complete appears, click RESTART. After your PC restarts, open Dell Command | Update again.',
+    tip: 'Save your work, close your apps and plug in your charger first. If no restart is needed, click CLOSE.',
+    html: () => desktop({app: 'list', opts: {checked: true, done: true}}),
+    setup(){ $('#dcu').insertAdjacentHTML('beforeend', doneDlg()); },
+    async run(my){
+      await sleep(300);
+      await click('[data-k="reboot"]'); if (my !== token) return;
+      $('#desk').insertAdjacentHTML('beforeend', reboot());
+      await sleep(500); if (my !== token) return;
+      $('#dcu').remove();
+      await sleep(1800); if (my !== token) return;
+      $('#boot').classList.add('out');
+      await sleep(650); if (my !== token) return;
+      $('#boot').remove();
+      await sleep(400);
+      await openApp(my); if (my !== token) return;
+      await sleep(500);
+    }
+  },
+  {
+    t: 'Check again',
+    h: 'Click CHECK again. Install anything new it finds, until no updates are left.',
+    tip: 'Some updates only show up after others are installed. When you’re done, close the app.',
+    html: () => desktop({app: 'home'}),
+    async run(my){
+      await sleep(300);
+      await click('[data-k="check"]'); if (my !== token) return;
+      await scan(my); if (my !== token) return;
+      view('none');
+      await sleep(1000); if (my !== token) return;
+      $('#desk').insertAdjacentHTML('beforeend', '<div class="done-badge" id="done">🎉 Done!<div style="font-size:.6em;color:#555;font-weight:500">Your PC is up to date</div></div>');
+      void $('#done').offsetWidth; $('#done').classList.add('show');
+    }
+  }
+];
+
+/* ---------- player ---------- */
+const list = document.getElementById('steps'), cap = document.getElementById('caption');
+const playBtn = document.getElementById('playBtn'), stopBtn = document.getElementById('stopBtn');
+// Play mode: auto-advance through every step and loop back to step 1.
+// Stop mode: no auto-advance; clicking a step plays just that step's motion.
+let playing = true;
+function setPlaying(on){
+  playing = on;
+  playBtn.classList.toggle('primary', on); playBtn.setAttribute('aria-pressed', on);
+  stopBtn.classList.toggle('primary', !on); stopBtn.setAttribute('aria-pressed', !on);
+}
+list.innerHTML = steps.map((s, i) => `<li data-i="${i}"><span class="n">${i + 1}</span><span class="t">${s.t}</span></li>`).join('');
+list.addEventListener('click', e => { const li = e.target.closest('li'); if (li) go(+li.dataset.i); });
+playBtn.onclick = () => { setPlaying(true); go(0); };
+stopBtn.onclick = () => setPlaying(false);   // the current motion finishes, then stays on this step
+setPlaying(true);
+
+screen.innerHTML = '<div id="scene"></div>' + CURSOR;
+const scene = document.getElementById('scene');
+let finished = -1;   // index of the last step whose animation ran to the end
+
+const capHTML = (s, i) => `<h2>Step ${i + 1}: ${s.t}</h2><p>${s.h}</p><div class="tip">💡 ${s.tip}</div>`;
+// Reserve room for the longest caption, so the screen keeps one size for every step.
+function fitCaption(){
+  const probe = document.createElement('div');
+  probe.className = 'caption';
+  probe.style.cssText = `position:absolute;visibility:hidden;width:${cap.clientWidth}px`;
+  document.body.appendChild(probe);
+  let h = 0;
+  steps.forEach((s, i) => { probe.innerHTML = capHTML(s, i); h = Math.max(h, probe.offsetHeight); });
+  probe.remove();
+  cap.style.minHeight = h + 'px';
+}
+// In the sidebar layout, fold "Good to know" if it would make the sidebar scroll.
+const side = document.querySelector('.side'), more = document.getElementById('more');
+function fitSide(){
+  more.open = true;
+  if (getComputedStyle(side).display !== 'contents' && side.scrollHeight > side.clientHeight) more.open = false;
+}
+fitCaption(); fitSide();
+addEventListener('resize', () => requestAnimationFrame(() => { fitCaption(); fitSide(); }));
+
+async function go(i){
+  if (i < 0 || i >= steps.length) return;
+  // Moving on from a step that has finished: keep its screen and carry on from there.
+  const seamless = i === cur + 1 && finished === cur;
+  cur = i; const my = ++token, s = steps[i];
+  [...list.children].forEach((li, k) => { li.className = k === i ? 'active' : k < i ? 'done' : ''; });
+  // Scroll only the step strip (narrow screens), never the page.
+  const li = list.children[i];
+  list.scrollTo({left: li.offsetLeft - (list.clientWidth - li.offsetWidth) / 2, behavior: 'smooth'});
+  // Tall step lists can make the sidebar scroll: keep the active step in view there too.
+  if (getComputedStyle(side).display !== 'contents') {
+    const sr = side.getBoundingClientRect(), lr = li.getBoundingClientRect();
+    if (lr.top < sr.top || lr.bottom > sr.bottom) side.scrollBy({top: lr.top - sr.top - (sr.height - lr.height) / 2, behavior: 'smooth'});
+  }
+  document.getElementById('barFill').style.width = ((i + 1) / steps.length * 100) + '%';
+  cap.className = 'caption'; void cap.offsetWidth; cap.className = 'caption fade';
+  cap.innerHTML = capHTML(s, i);
+  if (!seamless) {
+    screen.querySelectorAll('.ripple').forEach(n => n.remove());
+    scene.innerHTML = s.html();
+    if (s.setup) s.setup();
+    scene.classList.remove('enter'); void scene.offsetWidth; scene.classList.add('enter');
+  }
+  finished = -1;
+  await s.run(my);
+  if (my === token) finished = i;
+  if (my === token && playing) {
+    await sleep(i === steps.length - 1 ? 3000 : 1600);   // linger on the Done screen before looping
+    if (my === token && playing) go((i + 1) % steps.length);
+  }
+}
+go(0);
+</script>
+</body>
+</html>

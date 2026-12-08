@@ -1,0 +1,44 @@
+[
+  {
+    "file": "dell-command-update-tutorial.html",
+    "title": "Update Dell drivers & firmware",
+    "description": "Use Dell Command | Update to find and install the newest drivers, BIOS and firmware for your Dell PC.",
+    "category": "PC & Hardware",
+    "added": "2026-12-08"
+  },
+  {
+    "file": "google-meet-disable-audio-merge-tutorial.html",
+    "title": "Turn off audio merge in Google Meet",
+    "description": "Stop Google Meet merging audio when several laptops are in the same room, for one meeting or every meeting.",
+    "category": "Google Meet",
+    "added": "2026-12-08"
+  },
+  {
+    "file": "scan-wifi-qr-code-iphone-android-tutorial.html",
+    "title": "Join Wi-Fi with a QR code",
+    "description": "Scan a Wi-Fi QR code with the iPhone Camera app or Android Internet settings to join the network.",
+    "category": "Phone & Wi-Fi",
+    "added": "2026-12-08"
+  },
+  {
+    "file": "windows11-chinese-keyboard-tutorial.html",
+    "title": "Add a Chinese keyboard in Windows 11",
+    "description": "Add the Chinese (Simplified) keyboard and switch between English and Chinese.",
+    "category": "Windows",
+    "added": "2026-12-08"
+  },
+  {
+    "file": "windows11-headset-mic-google-meet-tutorial.html",
+    "title": "Fix your headset mic for Google Meet",
+    "description": "Set the jack to Headset in Realtek Audio Console, turn the mic up, and allow microphone access in Windows 11.",
+    "category": "Google Meet",
+    "added": "2026-12-08"
+  },
+  {
+    "file": "windows11-pinyin-simplified-traditional-switch-tutorial.html",
+    "title": "Switch Simplified ⇄ Traditional Chinese",
+    "description": "In Microsoft Pinyin, press Ctrl + Shift + F to switch between Simplified and Traditional characters.",
+    "category": "Windows",
+    "added": "2026-12-08"
+  }
+]
