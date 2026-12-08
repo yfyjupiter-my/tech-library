@@ -197,38 +197,53 @@ button.b:disabled{opacity:.4;cursor:default;transform:none}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.15s!important}
 }
+/* language switch (EN / 简体 / 繁體) and Chinese fonts */
+.hdr-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.uilang{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:99px;background:var(--surface)}
+.uilang button{border:0;background:none;color:var(--muted);font-family:inherit;font-size:13px;font-weight:600;line-height:1;padding:6px 10px;border-radius:99px;cursor:pointer}
+.uilang button:hover{color:var(--text)}
+.uilang button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+.uilang button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+:lang(zh-Hans) body{font-family:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
+:lang(zh-Hant) body{font-family:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
+@media (max-width:820px), (max-height:520px){
+  .hdr-r{flex-direction:row;flex-wrap:wrap;align-items:center}
+}
 </style>
 </head>
 <body>
 <header class="top">
   <div>
-    <h1>Add a <span class="zh">Chinese (Simplified)</span> keyboard</h1>
-    <p>Watch each step play out on a simulated Windows 11 screen, then do the same on your PC. Press Play to watch every step on a loop, or press Stop and click any step to see just that one.</p>
+    <h1 data-i18n="h1">Add a <span class="zh">Chinese (Simplified)</span> keyboard</h1>
+    <p data-i18n="intro">Watch each step play out on a simulated Windows 11 screen, then do the same on your PC. Press Play to watch every step on a loop, or press Stop and click any step to see just that one.</p>
   </div>
-  <span class="badge">Windows 11 · About 3 minutes</span>
+  <div class="hdr-r">
+    <span class="badge" data-i18n="badge">Windows 11 · About 3 minutes</span>
+    <div class="uilang" id="uilang" role="group"></div>
+  </div>
 </header>
 
 <main class="layout">
   <aside class="sidebar">
     <ol class="steps" id="steps"></ol>
     <details class="notes" id="notes" open>
-      <summary>Shortcuts to remember</summary>
+      <summary data-i18n="notes">Shortcuts to remember</summary>
       <div class="ngrid">
-        <div class="ncard"><kbd>Alt</kbd> + <kbd>Shift</kbd><p>Switch between English and Chinese keyboards.</p></div>
-        <div class="ncard"><kbd>Shift</kbd><p>Inside Microsoft Pinyin, switch between 中 (Chinese) and 英 (English) input.</p></div>
-        <div class="ncard"><kbd>Space</kbd> / <kbd>1</kbd>–<kbd>9</kbd><p>Space picks the first candidate. A number key picks the candidate with that number.</p></div>
-        <div class="ncard"><kbd>-</kbd> / <kbd>=</kbd><p>Go back or forward through the candidate pages to find more characters.</p></div>
+        <div class="ncard" data-i18n="n1"><kbd>Alt</kbd> + <kbd>Shift</kbd><p>Switch between English and Chinese keyboards.</p></div>
+        <div class="ncard" data-i18n="n2"><kbd>Shift</kbd><p>Inside Microsoft Pinyin, switch between 中 (Chinese) and 英 (English) input.</p></div>
+        <div class="ncard" data-i18n="n3"><kbd>Space</kbd> / <kbd>1</kbd>–<kbd>9</kbd><p>Space picks the first candidate. A number key picks the candidate with that number.</p></div>
+        <div class="ncard" data-i18n="n4"><kbd>-</kbd> / <kbd>=</kbd><p>Go back or forward through the candidate pages to find more characters.</p></div>
       </div>
     </details>
-    <p class="src">Tip: if you can't see the 中 / ENG indicator, go to Settings › Time &amp; language › Typing › Advanced keyboard settings and check “Use the desktop language bar when it’s available”.</p>
+    <p class="src" data-i18n="src">Tip: if you can't see the 中 / ENG indicator, go to Settings › Time &amp; language › Typing › Advanced keyboard settings and check “Use the desktop language bar when it’s available”.</p>
   </aside>
   <div class="stage-card">
     <div class="fit"><div class="screen" id="screen" aria-live="polite"></div></div>
     <div class="caption" id="caption"></div>
     <div class="controls">
       <div class="btns">
-        <button class="b" id="playBtn">▶ Play</button>
-        <button class="b" id="stopBtn">■ Stop</button>
+        <button class="b" id="playBtn" data-i18n="play">▶ Play</button>
+        <button class="b" id="stopBtn" data-i18n="stop">■ Stop</button>
       </div>
       <div class="bar"><i id="barFill"></i></div>
     </div>
@@ -236,6 +251,143 @@ button.b:disabled{opacity:.4;cursor:default;transform:none}
 </main>
 
 <script>
+/* ---------- language ---------- */
+// English is written inline below. TR holds Simplified (zh-Hans) and Traditional (zh-Hant) Chinese;
+// any missing entry falls back to English. Mock app screens stay in English, like the real apps.
+// The language comes from ?lang= in the URL, then the last choice saved in this browser, then the browser's language.
+const UI_LANGS = [['en', 'EN'], ['zh-Hans', '简体'], ['zh-Hant', '繁體']];
+const LANG = (() => {
+  const ok = l => UI_LANGS.some(([k]) => k === l) ? l : null;
+  let l = ok(new URLSearchParams(location.search).get('lang'));
+  if (!l) try { l = ok(localStorage.getItem('lang')); } catch (e) {}
+  if (!l) { const n = (navigator.language || '').toLowerCase(); l = /^zh-(tw|hk|mo|hant)/.test(n) ? 'zh-Hant' : /^zh/.test(n) ? 'zh-Hans' : 'en'; }
+  return l;
+})();
+const TR_COMMON = {
+  'zh-Hans': {play: '▶ 播放', stop: '■ 停止', step: '第 {n} 步：', done: '完成！', lang: '语言'},
+  'zh-Hant': {play: '▶ 播放', stop: '■ 停止', step: '第 {n} 步：', done: '完成！', lang: '語言'}
+};
+const TR = {
+ "zh-Hans": {
+  "title": "添加中文键盘",
+  "h1": "添加<span class=\"zh\">简体中文</span>键盘",
+  "intro": "在模拟的 Windows 11 画面上观看每一步，然后在你的电脑上照着做。按“播放”循环观看所有步骤，或按“停止”后点击任意一步，只看那一步。",
+  "badge": "Windows 11 · 约 3 分钟",
+  "notes": "常用快捷键",
+  "n1": "<kbd>Alt</kbd> + <kbd>Shift</kbd><p>在英文和中文键盘之间切换。</p>",
+  "n2": "<kbd>Shift</kbd><p>在微软拼音里，切换“中”（中文）和“英”（英文）输入。</p>",
+  "n3": "<kbd>Space</kbd> / <kbd>1</kbd>–<kbd>9</kbd><p>空格键选择第一个候选字，数字键选择对应编号的候选字。</p>",
+  "n4": "<kbd>-</kbd> / <kbd>=</kbd><p>向前或向后翻候选字页面，找到更多字。</p>",
+  "src": "提示：如果看不到“中 / ENG”指示，请前往 Settings › Time &amp; language › Typing › Advanced keyboard settings，勾选“Use the desktop language bar when it’s available”。",
+  "doneMsg": "你的中文键盘可以用了",
+  "steps": [
+   {
+    "t": "打开 Settings",
+    "h": "按 Windows + i 打开 Settings（设置）。",
+    "tip": "也可以点击 Start（开始），再点击 ⚙️ Settings 图标。"
+   },
+   {
+    "t": "点击 Time &amp; language",
+    "h": "在左侧菜单中，点击“Time &amp; language”（时间和语言）。",
+    "tip": "如果看不到左侧菜单，请把 Settings 窗口拉宽一些。"
+   },
+   {
+    "t": "点击 Language &amp; region",
+    "h": "点击“Language &amp; region”（语言和区域）。",
+    "tip": "这个页面会列出电脑上的语言和键盘。"
+   },
+   {
+    "t": "添加语言",
+    "h": "在“Preferred languages”旁边，点击“Add a language”。",
+    "tip": "这不会删除英文，中文会和英文一起保留。"
+   },
+   {
+    "t": "选择简体中文",
+    "h": "选择“中文(中华人民共和国)”，也就是 Chinese (Simplified, China)，然后点击“Next”。在“Install language features”画面上，取消勾选 Language pack、Text-to-speech、Speech recognition 和 Handwriting。",
+    "tip": "你只需要键盘，而 Windows 一定会安装键盘。取消勾选其他功能，下载量会小很多。选“Simplified, China”是简体字；繁体选项适用于台湾和香港。"
+   },
+   {
+    "t": "安装",
+    "h": "所有选项都取消勾选后，点击“Install”。等待下载完成。",
+    "tip": "微软拼音键盘会自动安装。需要连接网络，但取消勾选其他功能后，下载很快。"
+   },
+   {
+    "t": "切换并打字",
+    "h": "关闭 Settings，打开任意应用，例如 Notepad（记事本）。按 Alt + Shift 切换到微软拼音（中）。输入拼音，例如“nihao”，然后按空格键，就会打出“你好”。",
+    "tip": "按 Shift 可以在“中”（中文）和“英”（英文）之间切换，不用离开拼音键盘。"
+   }
+  ]
+ },
+ "zh-Hant": {
+  "title": "新增中文鍵盤",
+  "h1": "新增<span class=\"zh\">簡體中文</span>鍵盤",
+  "intro": "在模擬的 Windows 11 畫面上觀看每個步驟，然後在你的電腦上照著做。按「播放」循環觀看所有步驟，或按「停止」後點選任一步驟，只看那一步。",
+  "badge": "Windows 11 · 約 3 分鐘",
+  "notes": "常用快速鍵",
+  "n1": "<kbd>Alt</kbd> + <kbd>Shift</kbd><p>在英文和中文鍵盤之間切換。</p>",
+  "n2": "<kbd>Shift</kbd><p>在微軟拼音裡，切換「中」（中文）和「英」（英文）輸入。</p>",
+  "n3": "<kbd>Space</kbd> / <kbd>1</kbd>–<kbd>9</kbd><p>空白鍵選擇第一個候選字，數字鍵選擇對應編號的候選字。</p>",
+  "n4": "<kbd>-</kbd> / <kbd>=</kbd><p>往前或往後翻候選字頁面，找到更多字。</p>",
+  "src": "提示：如果看不到「中 / ENG」指示，請前往 Settings › Time &amp; language › Typing › Advanced keyboard settings，勾選「Use the desktop language bar when it’s available」。",
+  "doneMsg": "你的中文鍵盤可以用了",
+  "steps": [
+   {
+    "t": "開啟 Settings",
+    "h": "按 Windows + i 開啟 Settings（設定）。",
+    "tip": "也可以點選 Start（開始），再點選 ⚙️ Settings 圖示。"
+   },
+   {
+    "t": "點選 Time &amp; language",
+    "h": "在左側選單中，點選「Time &amp; language」（時間與語言）。",
+    "tip": "如果看不到左側選單，請把 Settings 視窗拉寬一點。"
+   },
+   {
+    "t": "點選 Language &amp; region",
+    "h": "點選「Language &amp; region」（語言與地區）。",
+    "tip": "這個頁面會列出電腦上的語言和鍵盤。"
+   },
+   {
+    "t": "新增語言",
+    "h": "在「Preferred languages」旁邊，點選「Add a language」。",
+    "tip": "這不會移除英文，中文會和英文並存。"
+   },
+   {
+    "t": "選擇簡體中文",
+    "h": "選擇「中文(中华人民共和国)」，也就是 Chinese (Simplified, China)，然後點選「Next」。在「Install language features」畫面上，取消勾選 Language pack、Text-to-speech、Speech recognition 和 Handwriting。",
+    "tip": "你只需要鍵盤，而 Windows 一定會安裝鍵盤。取消勾選其他功能，下載量會小很多。選「Simplified, China」是簡體字；繁體選項適用於台灣和香港。"
+   },
+   {
+    "t": "安裝",
+    "h": "所有選項都取消勾選後，點選「Install」。等待下載完成。",
+    "tip": "微軟拼音鍵盤會自動安裝。需要連上網路，但取消勾選其他功能後，下載很快。"
+   },
+   {
+    "t": "切換並打字",
+    "h": "關閉 Settings，開啟任一應用程式，例如 Notepad（記事本）。按 Alt + Shift 切換到微軟拼音（中）。輸入拼音，例如「nihao」，然後按空白鍵，就會打出「你好」。",
+    "tip": "按 Shift 可以在「中」（中文）和「英」（英文）之間切換，不必離開拼音鍵盤。"
+   }
+  ]
+ }
+};
+const tr = {...TR_COMMON[LANG], ...TR[LANG]};
+const L = (key, en) => tr[key] ?? en;
+document.documentElement.lang = LANG;
+if (tr.title) document.title = tr.title;
+document.querySelectorAll('[data-i18n]').forEach(el => { if (tr[el.dataset.i18n] != null) el.innerHTML = tr[el.dataset.i18n]; });
+// Inside the home page's player, the player bar has the switch, so this one is removed.
+const uiLang = document.getElementById('uilang');
+if (window.self !== window.top) uiLang.remove();
+else {
+  uiLang.setAttribute('aria-label', L('lang', 'Language'));
+  uiLang.innerHTML = UI_LANGS.map(([k, n]) => `<button lang="${k}" aria-pressed="${k === LANG}">${n}</button>`).join('');
+  uiLang.onclick = e => {
+    const b = e.target.closest('button');
+    if (!b || b.lang === LANG) return;
+    try { localStorage.setItem('lang', b.lang); } catch (e) {}
+    const u = new URL(location.href); u.searchParams.set('lang', b.lang); location.replace(u);
+  };
+}
+
 const screen = document.getElementById('screen');
 const $ = s => screen.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -467,7 +619,7 @@ const steps = [
         <div class="fl-item on" id="f1"><b>ENG</b><span>English (United States)<small>US keyboard</small></span></div>
         <div class="fl-item" id="f2"><b>中</b><span>中文(中华人民共和国)<small>Microsoft Pinyin</small></span></div>
       </div>
-      <div class="done-badge" id="done">🎉 Done!<div style="font-size:.6em;color:#555;font-weight:500">Your Chinese keyboard works</div></div>`);
+      <div class="done-badge" id="done">🎉 ${L('done', 'Done!')}<div style="font-size:.6em;color:#555;font-weight:500">${L('doneMsg', 'Your Chinese keyboard works')}</div></div>`);
       void $('#np').offsetWidth; $('#np').classList.add('show');
       await sleep(700); if (my !== token) return;
       await move('#ime'); await sleep(300);
@@ -496,6 +648,7 @@ const steps = [
     }
   }
 ];
+(tr.steps || []).forEach((x, i) => Object.assign(steps[i], x));
 
 /* ---------- player ---------- */
 const list = document.getElementById('steps'), cap = document.getElementById('caption');
@@ -518,7 +671,7 @@ screen.innerHTML = '<div id="scene"></div>' + CURSOR;
 const scene = document.getElementById('scene');
 let finished = -1;   // index of the last step whose animation ran to the end
 
-const capHTML = (s, i) => `<h2>Step ${i + 1}: ${s.t}</h2><p>${s.h}</p><div class="tip">💡 ${s.tip}</div>`;
+const capHTML = (s, i) => `<h2>${L('step', 'Step {n}: ').replace('{n}', i + 1)}${s.t}</h2><p>${s.h}</p><div class="tip">💡 ${s.tip}</div>`;
 // Reserve room for the longest caption, so the screen keeps one size for every step.
 function fitCaption(){
   const probe = document.createElement('div');

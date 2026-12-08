@@ -4,14 +4,34 @@
     "title": "Update Dell drivers & firmware",
     "description": "Use Dell Command | Update to find and install the newest drivers, BIOS and firmware for your Dell PC.",
     "category": "PC & Hardware",
-    "added": "2026-12-08"
+    "added": "2026-12-08",
+    "zh-Hans": {
+      "title": "更新 Dell 驱动程序和固件",
+      "description": "用 Dell Command | Update 为你的 Dell 电脑查找并安装最新的驱动程序、BIOS 和固件。",
+      "category": "电脑和硬件"
+    },
+    "zh-Hant": {
+      "title": "更新 Dell 驅動程式和韌體",
+      "description": "用 Dell Command | Update 為你的 Dell 電腦尋找並安裝最新的驅動程式、BIOS 和韌體。",
+      "category": "電腦與硬體"
+    }
   },
   {
     "file": "google-meet-disable-audio-merge-tutorial.html",
     "title": "Turn off audio merge in Google Meet",
     "description": "Stop Google Meet merging audio when several laptops are in the same room, for one meeting or every meeting.",
     "category": "Google Meet",
-    "added": "2026-12-08"
+    "added": "2026-12-08",
+    "zh-Hans": {
+      "title": "在 Google Meet 中关闭音频合并",
+      "description": "同一个房间里有多台笔记本电脑时，让 Google Meet 不再合并音频，可以只关一场会议，也可以关闭所有会议。",
+      "category": "Google Meet"
+    },
+    "zh-Hant": {
+      "title": "在 Google Meet 中關閉音訊合併",
+      "description": "同一個房間裡有多台筆電時，讓 Google Meet 不再合併音訊，可以只關一場會議，也可以關閉所有會議。",
+      "category": "Google Meet"
+    }
   },
   {
     "file": "scan-wifi-qr-code-iphone-android-tutorial.html",
@@ -19,6 +39,16 @@
     "description": "Scan a Wi-Fi QR code with the iPhone Camera app or Android Internet settings to join the network.",
     "category": "Phone & Wi-Fi",
     "added": "2026-12-08",
+    "zh-Hans": {
+      "title": "用二维码连接 Wi-Fi",
+      "description": "用 iPhone 的相机应用或 Android 的 Internet 设置扫描 Wi-Fi 二维码，连接网络。",
+      "category": "手机和 Wi-Fi"
+    },
+    "zh-Hant": {
+      "title": "用 QR Code 連上 Wi-Fi",
+      "description": "用 iPhone 的相機 App 或 Android 的 Internet 設定掃描 Wi-Fi QR Code，連上網路。",
+      "category": "手機與 Wi-Fi"
+    },
     "hidden": true
   },
   {
@@ -26,7 +56,17 @@
     "title": "Add a Chinese keyboard in Windows 11",
     "description": "Add the Chinese (Simplified) keyboard and switch between English and Chinese.",
     "category": "Windows",
-    "added": "2026-12-08"
+    "added": "2026-12-08",
+    "zh-Hans": {
+      "title": "在 Windows 11 中添加中文键盘",
+      "description": "添加简体中文键盘，并在英文和中文之间切换。",
+      "category": "Windows"
+    },
+    "zh-Hant": {
+      "title": "在 Windows 11 中新增中文鍵盤",
+      "description": "新增簡體中文鍵盤，並在英文和中文之間切換。",
+      "category": "Windows"
+    }
   },
   {
     "file": "windows11-headset-mic-google-meet-tutorial.html",
@@ -34,6 +74,16 @@
     "description": "Set the jack to Headset in Realtek Audio Console, turn the mic up, and allow microphone access in Windows 11.",
     "category": "Google Meet",
     "added": "2026-12-08",
+    "zh-Hans": {
+      "title": "修复 Google Meet 的耳机麦克风",
+      "description": "在 Realtek Audio Console 中把接口设为 Headset，调高麦克风音量，并在 Windows 11 中允许使用麦克风。",
+      "category": "Google Meet"
+    },
+    "zh-Hant": {
+      "title": "修復 Google Meet 的耳機麥克風",
+      "description": "在 Realtek Audio Console 中把插孔設為 Headset，調高麥克風音量，並在 Windows 11 中允許存取麥克風。",
+      "category": "Google Meet"
+    },
     "hidden": true
   },
   {
@@ -41,6 +91,16 @@
     "title": "Switch Simplified ⇄ Traditional Chinese",
     "description": "In Microsoft Pinyin, press Ctrl + Shift + F to switch between Simplified and Traditional characters.",
     "category": "Windows",
-    "added": "2026-12-08"
+    "added": "2026-12-08",
+    "zh-Hans": {
+      "title": "切换简体和繁体中文",
+      "description": "在微软拼音中，按 Ctrl + Shift + F 可以在简体字和繁体字之间切换。",
+      "category": "Windows"
+    },
+    "zh-Hant": {
+      "title": "切換簡體和繁體中文",
+      "description": "在微軟拼音中，按 Ctrl + Shift + F 可以在簡體字和繁體字之間切換。",
+      "category": "Windows"
+    }
   }
 ]

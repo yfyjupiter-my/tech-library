@@ -19,6 +19,7 @@ On-screen copy should stay plain and short.
 - **Two buttons:**
   - **▶ Play**: auto-plays the full tutorial and repeats.
   - **■ Stop**: stops auto-play and lets the current motion finish.
+- **Three languages.** English, Simplified Chinese (`zh-Hans`) and Traditional Chinese (`zh-Hant`), with the EN / 简体 / 繁體 switch in the header (see **Languages** below). Copy the language block from an existing tutorial and translate every shell text: title, header, badge, notes, source note, step titles, instructions, tips, group labels and the Done message.
 - **Step list.** The user can click any step to run its motion.
   - While playing, clicking a step jumps there, continues auto-play and repeats the full loop.
   - While stopped, clicking a step plays only that step.
@@ -27,10 +28,11 @@ On-screen copy should stay plain and short.
 
 `site/` is the website users visit: a home page plus a copy of every tutorial. It is built by a script, so it never needs a server.
 
-- `catalog.json`: one entry per tutorial (`file`, `title`, `description`, `category`, `added`, optional `hidden`). Edit it by hand to change what the home page shows. Set `"hidden": true` to leave a tutorial off the site (no card, no copy in `site/`) while keeping its entry; delete the flag to show it again.
+- `catalog.json`: one entry per tutorial (`file`, `title`, `description`, `category`, `added`, optional `hidden`, and `zh-Hans` / `zh-Hant` objects holding that language's `title`, `description` and `category`). Anything missing shows in English, and the build lists entries with no Chinese title. Edit it by hand to change what the home page shows. Set `"hidden": true` to leave a tutorial off the site (no card, no copy in `site/`) while keeping its entry; delete the flag to show it again.
 - `site-src/index.html`: the home page template (search, category chips, cards and a player that opens each tutorial in a frame at `#/watch/<slug>`). The slug is the file name without `-tutorial.html`. Its CSS and JS live in `site-src/assets/home.css` and `site-src/assets/home.js`; only the `catalog` JSON block stays inline, because the build fills it. (Tutorials keep their CSS/JS inline.)
 - `build-site.py`: run `python build-site.py` after creating, editing or deleting a tutorial. It adds new tutorials from `tutorials/` to `catalog.json` (category `General`, empty description) and drops missing ones. It then rebuilds `site/`, copying every other file and folder in `site-src/` (such as `assets/`) as is.
-- After it adds a tutorial, fill in that entry's `description` and `category` in `catalog.json`, then run the build again.
+- After it adds a tutorial, fill in that entry's `description`, `category`, `zh-Hans` and `zh-Hant` in `catalog.json`, then run the build again.
+- The home page has the same language switch, in the header and in the player bar. It saves the choice in `localStorage` (`lang`) and opens tutorials as `<file>?lang=<code>`.
 - `site/` is generated: never edit it by hand. Upload the whole folder to the static host.
 - Preview the site with `cd /d/user-docs && python -m http.server 8765 --directory site`. Keep the server out of `site/` itself, so Windows doesn't lock the folder during a build.
 
@@ -59,7 +61,12 @@ Transient overlays (such as `.keys` keycaps and `.ripple`) are appended to `#scr
 
 **Full-window layout** (every tutorial; copy it from an existing one for new tutorials): the page fills the window and never scrolls. The query container is a `.fit` wrapper with `container-type:size`, and `.screen` is `min(100cqw,160cqh)` wide, so it becomes the biggest 16:10 box that fits. `fitCaption()` reserves the tallest caption's height, so the screen keeps one size for every step. The left `.sidebar` holds the steps, the foldable `#notes` cards (`fitSide()` folds them when space runs out) and a `.src` note. If the sidebar still scrolls, `go()` scrolls it to keep the active step in view. At ≤820px wide or ≤520px tall, the page falls back to a stacked, scrolling layout.
 
-Shell class names (`.sidebar`, `.notes`, `.ngrid`, `.ncard`, `.fit`, `.src`) must not be reused inside a mock UI. Mocks already use `.side`, `.card` and `.tile`.
+Shell class names (`.sidebar`, `.notes`, `.ngrid`, `.ncard`, `.fit`, `.src`, `.uilang`, `.hdr-r`) must not be reused inside a mock UI. Mocks already use `.side`, `.card` and `.tile`.
+
+**Languages.** The `/* ---------- language ---------- */` block at the top of the script picks `LANG` from `?lang=`, then `localStorage`, then the browser language. English stays inline in the page; `TR` holds the Chinese text. On load, elements with `data-i18n="key"` get `TR[LANG][key]`, `TR[LANG].steps[i]` is merged into `steps[i]` right after the `steps` array, and text inside JS uses `L('key', 'English')`. The switch (`#uilang`) reloads the page with the new `?lang=`; it is removed when the tutorial runs inside the home page's player, whose bar has its own switch.
+- Mock app screens stay in English, as on an English-language PC or phone. The Chinese instructions quote the English menu names, for example “Settings” in `zh-Hans` and 「Settings」 in `zh-Hant`, with a Chinese gloss in brackets where it helps. Do not invent Chinese UI labels.
+- `zh-Hans` uses mainland terms (设置, 点击, 网络); `zh-Hant` uses Taiwan terms (設定, 點選, 網路).
+- Names in the language block (`UI_LANGS`, `LANG`, `TR`, `tr`, `L`, `.uilang`, `.hdr-r`) must not be reused in a tutorial's own code.
 
 **UI builders** are template-string functions that return the mock UI's HTML. Animation targets are found through `data-k="…"` attributes or ids.
 

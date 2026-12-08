@@ -10,8 +10,11 @@
 </head>
 <body>
 <header class="wrap">
-  <div class="logo"><i><svg viewBox="0 0 10 12"><path d="M0 0v12l10-6z"/></svg></i><h1>Tutorials</h1></div>
-  <p class="lead">Pick a tutorial and watch it play step by step.</p>
+  <div class="top">
+    <div class="logo"><i><svg viewBox="0 0 10 12"><path d="M0 0v12l10-6z"/></svg></i><h1 data-i18n="site">Tutorials</h1></div>
+    <div class="uilang" id="uilang" role="group" aria-label="Language"></div>
+  </div>
+  <p class="lead" data-i18n="lead">Pick a tutorial and watch it play step by step.</p>
   <div class="search">
     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Search tutorials" aria-label="Search tutorials" autocomplete="off">
@@ -24,7 +27,7 @@
   <div class="grid" id="grid"></div>
 </main>
 
-<footer>Need a tutorial that isn't here? Ask the IT team.</footer>
+<footer data-i18n="footer">Need a tutorial that isn't here? Ask the IT team.</footer>
 
 <div class="player" id="player" role="dialog" aria-modal="true" aria-labelledby="pTitle">
   <div class="pbox">
@@ -33,6 +36,7 @@
         <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
       <div class="t"><b id="pTitle"></b><small id="pSub"></small></div>
+      <div class="uilang" id="pLang" role="group" aria-label="Language"></div>
       <button class="icon-btn" id="pFull" title="Full screen" aria-label="Full screen">
         <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
       </button>

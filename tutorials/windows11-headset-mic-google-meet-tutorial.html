@@ -270,38 +270,53 @@ button.b.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.15s!important}
 }
+/* language switch (EN / 简体 / 繁體) and Chinese fonts */
+.hdr-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.uilang{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:99px;background:var(--surface)}
+.uilang button{border:0;background:none;color:var(--muted);font-family:inherit;font-size:13px;font-weight:600;line-height:1;padding:6px 10px;border-radius:99px;cursor:pointer}
+.uilang button:hover{color:var(--text)}
+.uilang button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+.uilang button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+:lang(zh-Hans) body{font-family:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
+:lang(zh-Hant) body{font-family:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
+@media (max-width:820px), (max-height:520px){
+  .hdr-r{flex-direction:row;flex-wrap:wrap;align-items:center}
+}
 </style>
 </head>
 <body>
 <header class="top">
   <div>
-    <h1>Fix your headset mic for <span class="hi">Google Meet</span></h1>
-    <p>If Google Meet can’t hear the headset plugged into your 3.5 mm audio jack, check these three things in Windows 11. Press Play to watch every step on a loop, or press Stop and click any step to see just that one.</p>
+    <h1 data-i18n="h1">Fix your headset mic for <span class="hi">Google Meet</span></h1>
+    <p data-i18n="intro">If Google Meet can’t hear the headset plugged into your 3.5 mm audio jack, check these three things in Windows 11. Press Play to watch every step on a loop, or press Stop and click any step to see just that one.</p>
   </div>
-  <span class="badge">Windows 11 · Google Meet · About 2 minutes</span>
+  <div class="hdr-r">
+    <span class="badge" data-i18n="badge">Windows 11 · Google Meet · About 2 minutes</span>
+    <div class="uilang" id="uilang" role="group"></div>
+  </div>
 </header>
 
 <main class="layout">
   <aside class="sidebar">
     <ol class="steps" id="steps"></ol>
     <details class="notes" id="notes" open>
-      <summary>Good to know</summary>
+      <summary data-i18n="notes">Good to know</summary>
       <div class="ngrid">
-        <div class="ncard"><div><kbd>⊞ Win</kbd></div><p>Press it, then type an app’s name to find it.</p></div>
-        <div class="ncard"><div><kbd>⊞ Win</kbd> + <kbd>R</kbd> → <b>mmsys.cpl</b></div><p>Opens the classic Sound panel.</p></div>
-        <div class="ncard"><div><kbd>⊞ Win</kbd> + <kbd>I</kbd></div><p>Opens Settings.</p></div>
-        <div class="ncard"><div><b>🎧 Still no sound?</b></div><p>If your headset has a mute button, make sure it isn’t on.</p></div>
+        <div class="ncard" data-i18n="n1"><div><kbd>⊞ Win</kbd></div><p>Press it, then type an app’s name to find it.</p></div>
+        <div class="ncard" data-i18n="n2"><div><kbd>⊞ Win</kbd> + <kbd>R</kbd> → <b>mmsys.cpl</b></div><p>Opens the classic Sound panel.</p></div>
+        <div class="ncard" data-i18n="n3"><div><kbd>⊞ Win</kbd> + <kbd>I</kbd></div><p>Opens Settings.</p></div>
+        <div class="ncard" data-i18n="n4"><div><b>🎧 Still no sound?</b></div><p>If your headset has a mute button, make sure it isn’t on.</p></div>
       </div>
     </details>
-    <p class="src">Realtek Audio Console is only on PCs with Realtek audio. Some brands use a different app, and menu names can vary by PC and app version.</p>
+    <p class="src" data-i18n="src">Realtek Audio Console is only on PCs with Realtek audio. Some brands use a different app, and menu names can vary by PC and app version.</p>
   </aside>
   <div class="stage-card">
     <div class="fit"><div class="screen" id="screen" aria-live="polite"></div></div>
     <div class="caption" id="caption"></div>
     <div class="controls">
       <div class="btns">
-        <button class="b" id="playBtn">▶ Play</button>
-        <button class="b" id="stopBtn">■ Stop</button>
+        <button class="b" id="playBtn" data-i18n="play">▶ Play</button>
+        <button class="b" id="stopBtn" data-i18n="stop">■ Stop</button>
       </div>
       <div class="bar"><i id="barFill"></i></div>
     </div>
@@ -309,6 +324,169 @@ button.b.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 </main>
 
 <script>
+/* ---------- language ---------- */
+// English is written inline below. TR holds Simplified (zh-Hans) and Traditional (zh-Hant) Chinese;
+// any missing entry falls back to English. Mock app screens stay in English, like the real apps.
+// The language comes from ?lang= in the URL, then the last choice saved in this browser, then the browser's language.
+const UI_LANGS = [['en', 'EN'], ['zh-Hans', '简体'], ['zh-Hant', '繁體']];
+const LANG = (() => {
+  const ok = l => UI_LANGS.some(([k]) => k === l) ? l : null;
+  let l = ok(new URLSearchParams(location.search).get('lang'));
+  if (!l) try { l = ok(localStorage.getItem('lang')); } catch (e) {}
+  if (!l) { const n = (navigator.language || '').toLowerCase(); l = /^zh-(tw|hk|mo|hant)/.test(n) ? 'zh-Hant' : /^zh/.test(n) ? 'zh-Hans' : 'en'; }
+  return l;
+})();
+const TR_COMMON = {
+  'zh-Hans': {play: '▶ 播放', stop: '■ 停止', step: '第 {n} 步：', done: '完成！', lang: '语言'},
+  'zh-Hant': {play: '▶ 播放', stop: '■ 停止', step: '第 {n} 步：', done: '完成！', lang: '語言'}
+};
+const TR = {
+ "zh-Hans": {
+  "title": "修复耳机麦克风",
+  "h1": "修复 <span class=\"hi\">Google Meet</span> 的耳机麦克风",
+  "intro": "如果 Google Meet 听不到插在 3.5 毫米音频接口上的耳机，请在 Windows 11 里检查这三件事。按“播放”循环观看所有步骤，或按“停止”后点击任意一步，只看那一步。",
+  "badge": "Windows 11 · Google Meet · 约 2 分钟",
+  "notes": "须知",
+  "n1": "<div><kbd>⊞ Win</kbd></div><p>按下后输入应用名称，就能找到它。</p>",
+  "n2": "<div><kbd>⊞ Win</kbd> + <kbd>R</kbd> → <b>mmsys.cpl</b></div><p>打开经典的 Sound（声音）面板。</p>",
+  "n3": "<div><kbd>⊞ Win</kbd> + <kbd>I</kbd></div><p>打开 Settings（设置）。</p>",
+  "n4": "<div><b>🎧 还是没声音？</b></div><p>如果耳机有静音按钮，请确认没有打开静音。</p>",
+  "src": "Realtek Audio Console 只在使用 Realtek 音频的电脑上提供。有些品牌使用其他应用，菜单名称也可能因电脑和应用版本而不同。",
+  "fix1": "修复 1 · 设置音频接口",
+  "fix2": "修复 2 · 取消麦克风静音",
+  "fix3": "修复 3 · 允许使用麦克风",
+  "doneMsg": "再到 Google Meet 试试你的麦克风",
+  "steps": [
+   {
+    "t": "打开 Realtek Audio Console",
+    "h": "按 Windows 键，输入 Realtek Audio Console，然后打开它。",
+    "tip": "有些 Dell、HP 或 ASUS 电脑使用其他应用，例如 MaxxAudioPro 或 Waves。电脑上没有这类应用？跳到第 4 步。"
+   },
+   {
+    "t": "打开 Device advanced settings",
+    "h": "点击左侧的“Device advanced settings”。",
+    "tip": "名称可能会因电脑品牌和应用版本而略有不同。"
+   },
+   {
+    "t": "选择 Headset (with microphone)",
+    "h": "在模拟接口（analog jack）下，把“Headphones”改成“Headset (with microphone)”。",
+    "tip": "接口设为 Headphones 时，耳机的麦克风无法使用。"
+   },
+   {
+    "t": "打开 Sound 面板",
+    "h": "按 Windows + R，输入 mmsys.cpl，然后点击“OK”。",
+    "tip": "这会打开经典的 Sound（声音）面板，里面有更多麦克风选项。"
+   },
+   {
+    "t": "打开麦克风 Properties",
+    "h": "点击“Recording”标签页。右键点击耳机麦克风，选择“Properties”。",
+    "tip": "你的麦克风名称可能不同，例如 Headset Microphone。"
+   },
+   {
+    "t": "取消静音并调大音量",
+    "h": "点击“Levels”标签页。如果扬声器图标有红色标记，点击它取消静音。把滑块拖到 100。",
+    "tip": "扬声器图标上有红色圆圈，表示麦克风已静音。"
+   },
+   {
+    "t": "关闭独占控制",
+    "h": "点击“Advanced”标签页。取消勾选“Allow applications to take exclusive control of this device”。点击“Apply”，再点击“OK”。",
+    "tip": "这样可以避免某个应用独占你的麦克风。"
+   },
+   {
+    "t": "打开麦克风隐私设置",
+    "h": "按 Windows + I 打开 Settings。点击“Privacy &amp; security”，再点击“Microphone”。",
+    "tip": "也可以从 Start（开始）菜单打开 Settings。"
+   },
+   {
+    "t": "允许使用麦克风",
+    "h": "打开“Microphone access”。然后打开“Let desktop apps access your microphone”。",
+    "tip": "Chrome 和 Edge 等浏览器属于桌面应用，所以第二个开关也涵盖浏览器里的 Google Meet。"
+   }
+  ]
+ },
+ "zh-Hant": {
+  "title": "修復耳機麥克風",
+  "h1": "修復 <span class=\"hi\">Google Meet</span> 的耳機麥克風",
+  "intro": "如果 Google Meet 聽不到插在 3.5 公釐音訊插孔上的耳機，請在 Windows 11 裡檢查這三件事。按「播放」循環觀看所有步驟，或按「停止」後點選任一步驟，只看那一步。",
+  "badge": "Windows 11 · Google Meet · 約 2 分鐘",
+  "notes": "須知",
+  "n1": "<div><kbd>⊞ Win</kbd></div><p>按下後輸入應用程式名稱，就能找到它。</p>",
+  "n2": "<div><kbd>⊞ Win</kbd> + <kbd>R</kbd> → <b>mmsys.cpl</b></div><p>開啟傳統的 Sound（音效）面板。</p>",
+  "n3": "<div><kbd>⊞ Win</kbd> + <kbd>I</kbd></div><p>開啟 Settings（設定）。</p>",
+  "n4": "<div><b>🎧 還是沒聲音？</b></div><p>如果耳機有靜音按鈕，請確認沒有開啟靜音。</p>",
+  "src": "Realtek Audio Console 只在使用 Realtek 音效的電腦上提供。有些品牌使用其他應用程式，選單名稱也可能因電腦和應用程式版本而不同。",
+  "fix1": "修復 1 · 設定音訊插孔",
+  "fix2": "修復 2 · 取消麥克風靜音",
+  "fix3": "修復 3 · 允許存取麥克風",
+  "doneMsg": "再到 Google Meet 試試你的麥克風",
+  "steps": [
+   {
+    "t": "開啟 Realtek Audio Console",
+    "h": "按 Windows 鍵，輸入 Realtek Audio Console，然後開啟它。",
+    "tip": "有些 Dell、HP 或 ASUS 電腦使用其他應用程式，例如 MaxxAudioPro 或 Waves。電腦上沒有這類應用程式？跳到第 4 步。"
+   },
+   {
+    "t": "開啟 Device advanced settings",
+    "h": "點選左側的「Device advanced settings」。",
+    "tip": "名稱可能會因電腦品牌和應用程式版本而略有不同。"
+   },
+   {
+    "t": "選擇 Headset (with microphone)",
+    "h": "在類比插孔（analog jack）下，把「Headphones」改成「Headset (with microphone)」。",
+    "tip": "插孔設為 Headphones 時，耳機的麥克風無法使用。"
+   },
+   {
+    "t": "開啟 Sound 面板",
+    "h": "按 Windows + R，輸入 mmsys.cpl，然後點選「OK」。",
+    "tip": "這會開啟傳統的 Sound（音效）面板，裡面有更多麥克風選項。"
+   },
+   {
+    "t": "開啟麥克風 Properties",
+    "h": "點選「Recording」分頁。在耳機麥克風上按右鍵，選擇「Properties」。",
+    "tip": "你的麥克風名稱可能不同，例如 Headset Microphone。"
+   },
+   {
+    "t": "取消靜音並調高音量",
+    "h": "點選「Levels」分頁。如果喇叭圖示有紅色標記，點選它取消靜音。把滑桿拖到 100。",
+    "tip": "喇叭圖示上有紅色圓圈，表示麥克風已靜音。"
+   },
+   {
+    "t": "關閉獨占控制",
+    "h": "點選「Advanced」分頁。取消勾選「Allow applications to take exclusive control of this device」。點選「Apply」，再點選「OK」。",
+    "tip": "這樣可以避免某個應用程式獨占你的麥克風。"
+   },
+   {
+    "t": "開啟麥克風隱私設定",
+    "h": "按 Windows + I 開啟 Settings。點選「Privacy &amp; security」，再點選「Microphone」。",
+    "tip": "也可以從 Start（開始）功能表開啟 Settings。"
+   },
+   {
+    "t": "允許存取麥克風",
+    "h": "開啟「Microphone access」。然後開啟「Let desktop apps access your microphone」。",
+    "tip": "Chrome 和 Edge 等瀏覽器屬於桌面應用程式，所以第二個開關也涵蓋瀏覽器裡的 Google Meet。"
+   }
+  ]
+ }
+};
+const tr = {...TR_COMMON[LANG], ...TR[LANG]};
+const L = (key, en) => tr[key] ?? en;
+document.documentElement.lang = LANG;
+if (tr.title) document.title = tr.title;
+document.querySelectorAll('[data-i18n]').forEach(el => { if (tr[el.dataset.i18n] != null) el.innerHTML = tr[el.dataset.i18n]; });
+// Inside the home page's player, the player bar has the switch, so this one is removed.
+const uiLang = document.getElementById('uilang');
+if (window.self !== window.top) uiLang.remove();
+else {
+  uiLang.setAttribute('aria-label', L('lang', 'Language'));
+  uiLang.innerHTML = UI_LANGS.map(([k, n]) => `<button lang="${k}" aria-pressed="${k === LANG}">${n}</button>`).join('');
+  uiLang.onclick = e => {
+    const b = e.target.closest('button');
+    if (!b || b.lang === LANG) return;
+    try { localStorage.setItem('lang', b.lang); } catch (e) {}
+    const u = new URL(location.href); u.searchParams.set('lang', b.lang); location.replace(u);
+  };
+}
+
 const screen = document.getElementById('screen');
 const $ = s => screen.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -533,7 +711,7 @@ function setToggle(id, on){
 
 /* ---------- steps ---------- */
 const CURSOR = `<svg class="cursor" viewBox="0 0 24 24"><path d="M4 2 L4 19 L8.5 15 L11.5 22 L14.3 20.8 L11.4 14 L17.5 14 Z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
-const FIX1 = 'Fix 1 · Set the audio jack', FIX2 = 'Fix 2 · Unmute the microphone', FIX3 = 'Fix 3 · Allow microphone access';
+const FIX1 = L('fix1', 'Fix 1 · Set the audio jack'), FIX2 = L('fix2', 'Fix 2 · Unmute the microphone'), FIX3 = L('fix3', 'Fix 3 · Allow microphone access');
 
 const steps = [
   {
@@ -703,11 +881,12 @@ const steps = [
       await click('#tg-desk'); if (my !== token) return;
       setToggle('tg-desk', true);
       await sleep(500); if (my !== token) return;
-      scene.insertAdjacentHTML('beforeend', `<div class="done-badge" id="done">🎉 Done!<div style="font-size:.6em;color:#555;font-weight:500">Try your microphone in Google Meet again</div></div>`);
+      scene.insertAdjacentHTML('beforeend', `<div class="done-badge" id="done">🎉 ${L('done', 'Done!')}<div style="font-size:.6em;color:#555;font-weight:500">${L('doneMsg', 'Try your microphone in Google Meet again')}</div></div>`);
       void $('#done').offsetWidth; $('#done').classList.add('show');
     }
   }
 ];
+(tr.steps || []).forEach((x, i) => Object.assign(steps[i], x));
 
 /* ---------- player ---------- */
 const list = document.getElementById('steps'), cap = document.getElementById('caption');
@@ -733,7 +912,7 @@ screen.innerHTML = '<div id="scene"></div>' + CURSOR;
 const scene = document.getElementById('scene');
 let finished = -1;   // index of the last step whose animation ran to the end
 
-const capHTML = (s, i) => `<div class="fix">${s.g}</div><h2>Step ${i + 1}: ${s.t}</h2><p>${s.h}</p><div class="tip">💡 ${s.tip}</div>`;
+const capHTML = (s, i) => `<div class="fix">${s.g}</div><h2>${L('step', 'Step {n}: ').replace('{n}', i + 1)}${s.t}</h2><p>${s.h}</p><div class="tip">💡 ${s.tip}</div>`;
 // Reserve room for the longest caption, so the screen keeps one size for every step.
 function fitCaption(){
   const probe = document.createElement('div');
