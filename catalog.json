@@ -18,7 +18,8 @@
     "title": "Join Wi-Fi with a QR code",
     "description": "Scan a Wi-Fi QR code with the iPhone Camera app or Android Internet settings to join the network.",
     "category": "Phone & Wi-Fi",
-    "added": "2026-12-08"
+    "added": "2026-12-08",
+    "hidden": true
   },
   {
     "file": "windows11-chinese-keyboard-tutorial.html",
@@ -32,7 +33,8 @@
     "title": "Fix your headset mic for Google Meet",
     "description": "Set the jack to Headset in Realtek Audio Console, turn the mic up, and allow microphone access in Windows 11.",
     "category": "Google Meet",
-    "added": "2026-12-08"
+    "added": "2026-12-08",
+    "hidden": true
   },
   {
     "file": "windows11-pinyin-simplified-traditional-switch-tutorial.html",

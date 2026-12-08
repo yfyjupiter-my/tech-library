@@ -4,7 +4,9 @@ Run:  python build-site.py
 
 1. Syncs catalog.json with the *.html tutorials in tutorials/
    (adds new ones, drops ones whose file is gone).
-2. Writes a fresh site/ folder: index.html + copies of every tutorial.
+2. Writes a fresh site/ folder: index.html, the other files in site-src/
+   (the home page's CSS and JS) and copies of every tutorial.
+   Entries with "hidden": true stay in catalog.json but are left out of site/.
 Upload the site/ folder to your web host. Never edit site/ by hand.
 """
 import json
@@ -102,16 +104,31 @@ def main():
         os.makedirs(OUT)
     open(os.path.join(OUT, MARKER), "w").close()
 
-    for t in kept:
+    # every other file in site-src/ (the home page's CSS and JS) is copied as is
+    src_dir = os.path.dirname(TEMPLATE)
+    for name in os.listdir(src_dir):
+        p = os.path.join(src_dir, name)
+        if name == os.path.basename(TEMPLATE):
+            continue
+        if os.path.isdir(p):
+            shutil.copytree(p, os.path.join(OUT, name))
+        else:
+            shutil.copyfile(p, os.path.join(OUT, name))
+
+    shown = [t for t in kept if not t.get("hidden")]
+    for t in shown:
         shutil.copyfile(os.path.join(TUTORIALS, t["file"]), os.path.join(OUT, t["file"]))
-    data = json.dumps(kept, ensure_ascii=False, indent=1).replace("</", "<\\/")
+    data = json.dumps(shown, ensure_ascii=False, indent=1).replace("</", "<\\/")
     page = PLACEHOLDER.sub(lambda m: m.group(1) + data + m.group(2), template, count=1)
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8", newline="\n") as f:
         f.write(page)
 
     # 3. summary
-    print(f"Built site/ with {len(kept)} tutorials.")
-    empty = [t["file"] for t in kept if not str(t.get("description", "")).strip()]
+    print(f"Built site/ with {len(shown)} tutorials.")
+    for t in kept:
+        if t.get("hidden"):
+            print(f"  Hidden: {t['file']}")
+    empty = [t["file"] for t in shown if not str(t.get("description", "")).strip()]
     for f in empty:
         print(f"  No description yet: {f}")
     print("Upload the site/ folder to your web host.")
