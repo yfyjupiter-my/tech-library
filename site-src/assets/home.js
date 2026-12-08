@@ -20,7 +20,6 @@ const ICONS = [
 ];
 const icon = c => '<svg viewBox="0 0 24 24">' + ((ICONS.find(([re]) => re.test(c)) || [, '<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/>'])[1]) + '</svg>';
 const slug = f => f.replace(/\.html?$/i, "").replace(/-tutorial$/i, "");
-function toast(msg) { const el = $("#toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 1800); }
 
 /* list */
 function card(t) {
@@ -81,7 +80,6 @@ function openPlayer(s) {
     f.src = src;
     $(".pbox").append(f);
   }
-  $("#pNew").href = src;
   $("#player").classList.add("open");
   document.body.style.overflow = "hidden";
   document.title = t.title + " · " + SITE;
@@ -109,10 +107,6 @@ addEventListener("popstate", route);
 $("#pClose").onclick = closePlayer;
 $("#player").onclick = e => { if (e.target.id === "player") closePlayer(); };
 $("#pFull").onclick = () => { const b = $(".pbox"); document.fullscreenElement ? document.exitFullscreen() : b.requestFullscreen?.(); };
-$("#pShare").onclick = async () => {
-  try { await navigator.clipboard.writeText(location.href); toast("Link copied"); }
-  catch (e) { prompt("Copy this link:", location.href); }
-};
 
 /* start */
 try { state.all = JSON.parse($("#catalog").textContent); } catch (e) { state.all = []; }
